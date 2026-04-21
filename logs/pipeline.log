@@ -1,0 +1,39 @@
+2026-04-15 08:06:21,900 - INFO - Data loaded successfully
+2026-04-15 08:26:33,592 - ERROR - Error loading data: connection to server at "localhost" (::1), port 5432 failed: fe_sendauth: no password supplied
+
+2026-04-15 08:30:11,543 - ERROR - Error loading data: connection to server at "localhost" (::1), port 5432 failed: fe_sendauth: no password supplied
+
+2026-04-15 08:31:58,840 - ERROR - Error loading data: connection to server at "localhost" (::1), port 5432 failed: fe_sendauth: no password supplied
+
+2026-04-15 08:32:58,437 - ERROR - Error loading data: connection to server at "localhost" (::1), port 5432 failed: fe_sendauth: no password supplied
+
+2026-04-15 08:36:32,065 - ERROR - Error loading data: connection to server at "localhost" (::1), port 5432 failed: fe_sendauth: no password supplied
+
+2026-04-15 08:36:55,147 - ERROR - Error loading data: connection to server at "localhost" (::1), port 5432 failed: fe_sendauth: no password supplied
+
+2026-04-15 08:38:11,738 - ERROR - Error loading data: connection to server at "localhost" (::1), port 5432 failed: fe_sendauth: no password supplied
+
+2026-04-15 08:40:21,486 - ERROR - Error loading data: connection to server at "localhost" (::1), port 5432 failed: fe_sendauth: no password supplied
+
+2026-04-15 08:42:43,003 - ERROR - Error loading data: connection to server at "localhost" (::1), port 5432 failed: fe_sendauth: no password supplied
+
+2026-04-15 08:43:20,080 - ERROR - Error loading data: connection to server at "localhost" (::1), port 5432 failed: fe_sendauth: no password supplied
+
+2026-04-15 08:43:34,738 - ERROR - Error loading data: connection to server at "localhost" (::1), port 5432 failed: fe_sendauth: no password supplied
+
+2026-04-15 08:44:07,463 - ERROR - Error loading data: connection to server at "localhost" (::1), port 5432 failed: fe_sendauth: no password supplied
+
+2026-04-15 08:45:57,427 - INFO - Data loaded successfully
+2026-04-15 08:47:08,029 - INFO - Data loaded successfully
+2026-04-15 13:55:02,048 - INFO - Data loaded successfully
+2026-04-16 20:39:41,753 - INFO - Data loaded successfully
+2026-04-20 10:13:08,594 - ERROR - Error loading data: connection to server at "localhost" (::1), port 5432 failed: Connection refused
+	Is the server running on that host and accepting TCP/IP connections?
+connection to server at "localhost" (127.0.0.1), port 5432 failed: Connection refused
+	Is the server running on that host and accepting TCP/IP connections?
+
+2026-04-20 10:19:58,696 - ERROR - Error loading data: connection to server at "localhost" (::1), port 5432 failed: Connection refused
+	Is the server running on that host and accepting TCP/IP connections?
+connection to server at "localhost" (127.0.0.1), port 5432 failed: Connection refused
+	Is the server running on that host and accepting TCP/IP connections?
+

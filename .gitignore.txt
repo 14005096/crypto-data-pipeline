@@ -1,0 +1,11 @@
+.vscode/
+airflow/
+.airflow/
+venv/
+__pycache__/
+Website/
+*.pyc
+.env
+logs/
+dbt_packages/
+target/

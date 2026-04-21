@@ -1,0 +1,1613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Crypto Data Pipeline – End-to-End Project</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <style>
+    :root {
+      --bg: #050816;
+      --bg-alt: #0b1020;
+      --card-bg: #111827;
+      --accent: #22c55e;
+      --accent-soft: rgba(34, 197, 94, 0.15);
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --border-subtle: rgba(148, 163, 184, 0.3);
+      --shadow-soft: 0 18px 45px rgba(15, 23, 42, 0.9);
+      --radius-lg: 18px;
+      --radius-pill: 999px;
+      --transition-fast: 0.25s ease;
+      --font-main: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text",
+        "Segoe UI", sans-serif;
+    }
+
+    /* THEME: LIGHT */
+    body.theme-light {
+      --bg: #f3f4f6;
+      --bg-alt: #e5e7eb;
+      --card-bg: #ffffff;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.12);
+      --text: #020617;
+      --muted: #4b5563;
+      --border-subtle: rgba(148, 163, 184, 0.6);
+      --shadow-soft: 0 18px 40px rgba(15, 23, 42, 0.18);
+    }
+
+    /* THEME: NEON */
+    body.theme-neon {
+      --bg: #020617;
+      --bg-alt: #020617;
+      --card-bg: #020617;
+      --accent: #22d3ee;
+      --accent-soft: rgba(56, 189, 248, 0.18);
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --border-subtle: rgba(56, 189, 248, 0.4);
+      --shadow-soft: 0 0 40px rgba(56, 189, 248, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-main);
+      background: radial-gradient(circle at top, #1d283a 0, var(--bg) 45%);
+      color: var(--text);
+      line-height: 1.6;
+      scroll-behavior: smooth;
+      transition: background 0.4s ease, color 0.4s ease;
+    }
+
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 4rem;
+    }
+
+    /* HEADER / HERO */
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(18px);
+      background: linear-gradient(
+        to bottom,
+        rgba(15, 23, 42, 0.9),
+        rgba(15, 23, 42, 0.4),
+        transparent
+      );
+      border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+    }
+
+    .nav {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 14px;
+      background: radial-gradient(circle at 20% 0, #22c55e, #0ea5e9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #0b1120;
+      font-weight: 800;
+      font-size: 1.1rem;
+      box-shadow: 0 12px 30px rgba(34, 197, 94, 0.45);
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      gap: 0.1rem;
+    }
+
+    .brand-text span:first-child {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--muted);
+    }
+
+    .brand-text span:last-child {
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .pill {
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      padding: 0.35rem 0.8rem;
+      font-size: 0.75rem;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: radial-gradient(circle at top left, #1e293b, #020617);
+    }
+
+    .pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #22c55e;
+      box-shadow: 0 0 12px rgba(34, 197, 94, 0.9);
+    }
+
+    .theme-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      padding: 0.25rem;
+      background: rgba(15, 23, 42, 0.9);
+    }
+
+    .theme-toggle button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.75rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background var(--transition-fast), color var(--transition-fast),
+        transform 0.15s ease;
+    }
+
+    .theme-toggle button.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.6fr) minmax(0, 1.2fr);
+      gap: 2.5rem;
+      padding: 2.5rem 0 1.5rem;
+      align-items: center;
+    }
+
+    @media (max-width: 880px) {
+      .hero {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.25rem 0.7rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      background: rgba(15, 23, 42, 0.8);
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 0.9rem;
+    }
+
+    .hero-kicker span {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .hero-title {
+      font-size: clamp(2.1rem, 3vw, 2.7rem);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      margin-bottom: 0.75rem;
+    }
+
+    .hero-title span {
+      background: linear-gradient(120deg, #22c55e, #0ea5e9, #a855f7);
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+
+    .hero-subtitle {
+      color: var(--muted);
+      font-size: 0.95rem;
+      max-width: 34rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .hero-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 1.4rem;
+    }
+
+    .hero-tag {
+      font-size: 0.7rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      color: var(--muted);
+      background: rgba(15, 23, 42, 0.8);
+    }
+
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+    }
+
+    .btn-primary {
+      border-radius: var(--radius-pill);
+      border: none;
+      padding: 0.55rem 1.2rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: linear-gradient(135deg, #22c55e, #0ea5e9);
+      color: #020617;
+      box-shadow: 0 16px 35px rgba(34, 197, 94, 0.45);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 20px 40px rgba(34, 197, 94, 0.55);
+    }
+
+    .btn-ghost {
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      padding: 0.5rem 1rem;
+      font-size: 0.8rem;
+      cursor: pointer;
+      background: transparent;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: background var(--transition-fast), color var(--transition-fast),
+        border-color var(--transition-fast);
+    }
+
+    .btn-ghost:hover {
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    .hero-right {
+      position: relative;
+      min-height: 260px;
+    }
+
+    .hero-orbit {
+      position: absolute;
+      inset: 0;
+      border-radius: 24px;
+      background: radial-gradient(circle at top, rgba(56, 189, 248, 0.25), transparent 55%),
+        radial-gradient(circle at bottom, rgba(34, 197, 94, 0.2), transparent 55%);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      box-shadow: var(--shadow-soft);
+      overflow: hidden;
+    }
+
+    .hero-orbit::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(circle at 1px 1px, rgba(148, 163, 184, 0.35) 1px, transparent 0);
+      background-size: 18px 18px;
+      opacity: 0.35;
+    }
+
+    .orbit-center {
+      position: absolute;
+      inset: 50%;
+      transform: translate(-50%, -50%);
+      width: 120px;
+      height: 120px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 20% 0, #22c55e, #0ea5e9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #020617;
+      font-weight: 700;
+      font-size: 0.9rem;
+      text-align: center;
+      box-shadow: 0 0 40px rgba(34, 197, 94, 0.7);
+      z-index: 2;
+    }
+
+    .orbit-ring {
+      position: absolute;
+      inset: 18%;
+      border-radius: 999px;
+      border: 1px dashed rgba(148, 163, 184, 0.6);
+      animation: spin 26s linear infinite;
+    }
+
+    .orbit-ring:nth-child(2) {
+      inset: 8%;
+      animation-duration: 40s;
+      border-style: solid;
+      border-color: rgba(56, 189, 248, 0.6);
+    }
+
+    .orbit-node {
+      position: absolute;
+      width: 110px;
+      padding: 0.45rem 0.6rem;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      color: var(--muted);
+      font-size: 0.7rem;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      box-shadow: 0 12px 25px rgba(15, 23, 42, 0.9);
+      backdrop-filter: blur(10px);
+    }
+
+    .orbit-node span {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #22c55e;
+    }
+
+    .orbit-node.api {
+      top: 10%;
+      left: 10%;
+    }
+
+    .orbit-node.python {
+      top: 12%;
+      right: 8%;
+    }
+
+    .orbit-node.pg {
+      bottom: 12%;
+      left: 8%;
+    }
+
+    .orbit-node.dbt {
+      bottom: 10%;
+      right: 10%;
+    }
+
+    .orbit-node.airflow {
+      top: 50%;
+      left: 5%;
+      transform: translateY(-50%);
+    }
+
+    .orbit-node.docker {
+      top: 50%;
+      right: 5%;
+      transform: translateY(-50%);
+    }
+
+    .hero-badge {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 0.35rem 0.7rem;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      font-size: 0.7rem;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      backdrop-filter: blur(10px);
+    }
+
+    .hero-badge strong {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* SECTIONS */
+
+    section {
+      margin-top: 2.5rem;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .section-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .section-title span.icon {
+      font-size: 1.1rem;
+    }
+
+    .section-subtitle {
+      font-size: 0.8rem;
+      color: var(--muted);
+      max-width: 26rem;
+    }
+
+    .section-body {
+      display: grid;
+      gap: 1.1rem;
+    }
+
+    .card {
+      border-radius: var(--radius-lg);
+      background: radial-gradient(circle at top left, rgba(148, 163, 184, 0.16), transparent 55%),
+        var(--card-bg);
+      border: 1px solid var(--border-subtle);
+      padding: 1rem 1.1rem;
+      box-shadow: var(--shadow-soft);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top, rgba(56, 189, 248, 0.12), transparent 55%);
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      pointer-events: none;
+    }
+
+    .card:hover::before {
+      opacity: 1;
+    }
+
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 0.4rem;
+    }
+
+    .card-subtitle {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 0.6rem;
+    }
+
+    .card p {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: 0.6rem;
+    }
+
+    .pill-small {
+      font-size: 0.7rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      color: var(--muted);
+      background: rgba(15, 23, 42, 0.85);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.1rem;
+    }
+
+    @media (max-width: 720px) {
+      .grid-2 {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.1rem;
+    }
+
+    @media (max-width: 960px) {
+      .grid-3 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .grid-3 {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    /* TECH STACK TABLE */
+
+    .tech-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+      margin-top: 0.4rem;
+    }
+
+    .tech-table th,
+    .tech-table td {
+      padding: 0.45rem 0.55rem;
+      text-align: left;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.3);
+    }
+
+    .tech-table th {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+
+    .tech-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .badge-tech {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    .badge-tech span {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--accent);
+    }
+
+    /* TIMELINE */
+
+    .timeline {
+      position: relative;
+      padding-left: 1.4rem;
+      margin-top: 0.4rem;
+    }
+
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 0.4rem;
+      top: 0.1rem;
+      bottom: 0.1rem;
+      width: 1px;
+      background: linear-gradient(to bottom, var(--accent), transparent);
+      opacity: 0.7;
+    }
+
+    .timeline-item {
+      position: relative;
+      margin-bottom: 0.8rem;
+    }
+
+    .timeline-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .timeline-dot {
+      position: absolute;
+      left: -0.05rem;
+      top: 0.25rem;
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: var(--accent);
+      box-shadow: 0 0 12px rgba(34, 197, 94, 0.9);
+    }
+
+    .timeline-title {
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 0.1rem;
+    }
+
+    .timeline-body {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    /* ARCHITECTURE DIAGRAM */
+
+    .diagram {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.75rem;
+      margin-top: 0.4rem;
+    }
+
+    .diagram-row {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .diagram-node {
+      min-width: 130px;
+      padding: 0.5rem 0.7rem;
+      border-radius: 0.9rem;
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      background: rgba(15, 23, 42, 0.9);
+      font-size: 0.8rem;
+      text-align: center;
+      box-shadow: 0 10px 22px rgba(15, 23, 42, 0.9);
+    }
+
+    .diagram-node strong {
+      display: block;
+      font-size: 0.8rem;
+      margin-bottom: 0.1rem;
+    }
+
+    .diagram-node span {
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    .diagram-arrow {
+      font-size: 1.1rem;
+      color: var(--accent);
+    }
+
+    /* PROBLEMS GRID */
+
+    .problem-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-size: 0.75rem;
+      color: #f97316;
+      margin-bottom: 0.25rem;
+    }
+
+    .problem-tag span {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #f97316;
+    }
+
+    .problem-body {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 0.4rem;
+    }
+
+    .problem-solution {
+      font-size: 0.8rem;
+      color: var(--text);
+    }
+
+    .problem-solution strong {
+      color: var(--accent);
+    }
+
+    /* LISTS */
+
+    ul {
+      list-style: none;
+      padding-left: 0;
+    }
+
+    .list {
+      display: grid;
+      gap: 0.25rem;
+      margin-top: 0.4rem;
+    }
+
+    .list li {
+      font-size: 0.8rem;
+      color: var(--muted);
+      display: flex;
+      align-items: flex-start;
+      gap: 0.4rem;
+    }
+
+    .list li::before {
+      content: "•";
+      color: var(--accent);
+      margin-top: 0.05rem;
+      font-size: 0.9rem;
+    }
+
+    /* GALLERY / VISUALS */
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.9rem;
+      margin-top: 0.4rem;
+    }
+
+    @media (max-width: 960px) {
+      .gallery {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .gallery {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .gallery-item {
+      border-radius: 1rem;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      background: radial-gradient(circle at top left, rgba(56, 189, 248, 0.18), transparent 55%),
+        rgba(15, 23, 42, 0.95);
+      padding: 0.7rem 0.8rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+      box-shadow: var(--shadow-soft);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .gallery-item-title {
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+
+    .gallery-item-tag {
+      position: absolute;
+      top: 0.55rem;
+      right: 0.6rem;
+      font-size: 0.65rem;
+      padding: 0.15rem 0.45rem;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      color: var(--muted);
+    }
+
+    /* BACK TO TOP */
+
+    #backToTop {
+      position: fixed;
+      right: 1.4rem;
+      bottom: 1.4rem;
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      background: radial-gradient(circle at top, rgba(56, 189, 248, 0.25), #020617);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.95);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 50;
+    }
+
+    #backToTop.visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    #backToTop span {
+      font-size: 1.1rem;
+    }
+
+    /* SCROLL REVEAL */
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    footer {
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid rgba(148, 163, 184, 0.3);
+      font-size: 0.75rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    footer span strong {
+      color: var(--accent);
+    }
+  </style>
+</head>
+<body class="theme-dark">
+  <header>
+    <nav class="nav">
+      <div class="brand">
+        <div class="brand-logo">C</div>
+        <div class="brand-text">
+          <span>Data Engineering Project</span>
+          <span>Crypto Market Batch Data Pipeline</span>
+        </div>
+      </div>
+      <div class="nav-actions">
+        <div class="pill">
+          <div class="pill-dot"></div>
+          <span>End-to-end pipeline • ETL → dbt → Airflow → Docker</span>
+        </div>
+        <div class="theme-toggle" aria-label="Theme switcher">
+          <button data-theme="dark" class="active">Dark</button>
+          <button data-theme="light">Light</button>
+          <button data-theme="neon">Neon</button>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-left reveal">
+        <div class="hero-kicker">
+          <span>🚀 End-to-End Crypto Data Pipeline</span>
+          <span>Batch • Production-style • Reproducible</span>
+        </div>
+        <h1 class="hero-title">
+          From <span>Crypto API</span> to Analytics-Ready Models—fully automated, fully containerized.
+        </h1>
+        <p class="hero-subtitle">
+          This project simulates a real-world production batch data pipeline: extracting live cryptocurrency prices,
+          loading them into PostgreSQL, transforming with dbt, orchestrating with Airflow, and running everything
+          inside Docker.
+        </p>
+        <div class="hero-tags">
+          <span class="hero-tag">Python ETL</span>
+          <span class="hero-tag">PostgreSQL</span>
+          <span class="hero-tag">dbt Models</span>
+          <span class="hero-tag">Apache Airflow DAG</span>
+          <span class="hero-tag">Dockerized Environment</span>
+          <span class="hero-tag">REST Crypto API</span>
+        </div>
+        <div class="hero-cta">
+          <button class="btn-primary" onclick="document.getElementById('architecture').scrollIntoView({behavior:'smooth'})">
+            View Architecture
+            <span>↓</span>
+          </button>
+          <button class="btn-ghost" onclick="document.getElementById('flow').scrollIntoView({behavior:'smooth'})">
+            Walk the Data Flow
+          </button>
+        </div>
+      </div>
+
+      <div class="hero-right reveal">
+        <div class="hero-orbit">
+          <div class="orbit-center">
+            Crypto<br />Data Pipeline
+          </div>
+          <div class="orbit-ring"></div>
+          <div class="orbit-ring"></div>
+
+          <div class="orbit-node api">
+            <span></span> Crypto REST API
+          </div>
+          <div class="orbit-node python">
+            <span></span> Python ETL
+          </div>
+          <div class="orbit-node pg">
+            <span></span> PostgreSQL
+          </div>
+          <div class="orbit-node dbt">
+            <span></span> dbt Models
+          </div>
+          <div class="orbit-node airflow">
+            <span></span> Airflow DAG
+          </div>
+          <div class="orbit-node docker">
+            <span></span> Docker Env
+          </div>
+
+          <div class="hero-badge">
+            <strong>Batch Pipeline</strong>
+            <span>Real-time crypto prices → Analytics-ready tables</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. PROJECT OVERVIEW -->
+    <section id="overview" class="reveal">
+      <div class="section-header">
+        <h2 class="section-title">
+          <span class="icon">📌</span> 1. Project Overview
+        </h2>
+        <p class="section-subtitle">
+          A production-style batch data pipeline that ingests, stores, transforms, and orchestrates cryptocurrency
+          market data end-to-end.
+        </p>
+      </div>
+      <div class="section-body">
+        <div class="card">
+          <p>
+            This project is an end-to-end <strong>batch data pipeline</strong> built to process cryptocurrency market
+            data in an automated and scalable way.
+          </p>
+          <p style="margin-top:0.5rem;">
+            The system extracts real-time crypto price data from an external REST API, stores it in a relational
+            database, transforms it into analytics-ready models, and orchestrates the entire workflow using modern data
+            engineering tools.
+          </p>
+          <p style="margin-top:0.5rem;">
+            The goal is to simulate how a <strong>data engineering team</strong> would design and operate a production
+            pipeline—from ingestion to analytics.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. SYSTEM ARCHITECTURE -->
+    <section id="architecture" class="reveal">
+      <div class="section-header">
+        <h2 class="section-title">
+          <span class="icon">🏗️</span> 2. System Architecture
+        </h2>
+        <p class="section-subtitle">
+          A clear, opinionated architecture: each tool has a single responsibility, wired together into one pipeline.
+        </p>
+      </div>
+      <div class="section-body grid-2">
+        <div class="card">
+          <div class="card-title">End-to-End Pipeline Flow</div>
+          <div class="diagram">
+            <div class="diagram-row">
+              <div class="diagram-node">
+                <strong>Crypto API</strong>
+                <span>Live market data</span>
+              </div>
+              <div class="diagram-arrow">↓</div>
+              <div class="diagram-node">
+                <strong>Python ETL</strong>
+                <span>Extract &amp; Load</span>
+              </div>
+            </div>
+            <div class="diagram-row">
+              <div class="diagram-arrow">↓</div>
+            </div>
+            <div class="diagram-row">
+              <div class="diagram-node">
+                <strong>PostgreSQL</strong>
+                <span>Raw storage</span>
+              </div>
+              <div class="diagram-arrow">↓</div>
+              <div class="diagram-node">
+                <strong>dbt</strong>
+                <span>Staging + Fact</span>
+              </div>
+            </div>
+            <div class="diagram-row">
+              <div class="diagram-arrow">↓</div>
+            </div>
+            <div class="diagram-row">
+              <div class="diagram-node">
+                <strong>Apache Airflow</strong>
+                <span>DAG orchestration</span>
+              </div>
+              <div class="diagram-arrow">↓</div>
+              <div class="diagram-node">
+                <strong>Docker</strong>
+                <span>Execution env</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Architecture Explanation</div>
+          <ul class="list">
+            <li>Crypto API provides real-time cryptocurrency market data.</li>
+            <li>Python ETL layer extracts JSON, normalizes it, and loads it into PostgreSQL.</li>
+            <li>PostgreSQL stores structured raw data in a relational schema.</li>
+            <li>dbt transforms raw tables into clean, analytics-ready staging and fact models.</li>
+            <li>Airflow automates and schedules the entire pipeline as a DAG.</li>
+            <li>Docker guarantees a consistent, reproducible environment across machines.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. TECH STACK -->
+    <section id="tech" class="reveal">
+      <div class="section-header">
+        <h2 class="section-title">
+          <span class="icon">⚙️</span> 3. Tech Stack
+        </h2>
+        <p class="section-subtitle">
+          A focused stack chosen to mirror real-world data engineering workflows and production constraints.
+        </p>
+      </div>
+      <div class="section-body grid-2">
+        <div class="card">
+          <div class="card-title">Tools &amp; Responsibilities</div>
+          <table class="tech-table">
+            <thead>
+              <tr>
+                <th>Tool</th>
+                <th>Purpose</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Python</td>
+                <td>Data extraction and loading (ETL)</td>
+              </tr>
+              <tr>
+                <td>PostgreSQL</td>
+                <td>Relational data storage</td>
+              </tr>
+              <tr>
+                <td>dbt</td>
+                <td>SQL-based data transformation</td>
+              </tr>
+              <tr>
+                <td>Apache Airflow</td>
+                <td>Pipeline orchestration (DAG)</td>
+              </tr>
+              <tr>
+                <td>Docker</td>
+                <td>Containerized execution environment</td>
+              </tr>
+              <tr>
+                <td>REST Crypto API</td>
+                <td>External data source for live prices</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Why this stack?</div>
+          <p>
+            Each component reflects a real tool used in modern data teams. Together, they cover the full lifecycle:
+            ingestion, storage, transformation, orchestration, and deployment.
+          </p>
+          <div class="pill-row">
+            <span class="pill-small">Production-like DAGs</span>
+            <span class="pill-small">SQL-first modeling</span>
+            <span class="pill-small">Container-native</span>
+            <span class="pill-small">API-driven ingestion</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. SYSTEM BREAKDOWN -->
+    <section id="system" class="reveal">
+      <div class="section-header">
+        <h2 class="section-title">
+          <span class="icon">🧩</span> 4. What I Built (System Breakdown)
+        </h2>
+        <p class="section-subtitle">
+          Each layer is isolated, testable, and focused on a single responsibility—yet they all work together.
+        </p>
+      </div>
+      <div class="section-body grid-2">
+        <!-- Extraction -->
+        <div class="card">
+          <div class="card-title">1️⃣ Data Extraction Layer (Python + API)</div>
+          <div class="card-subtitle">From live crypto markets to structured JSON.</div>
+          <p>
+            I used a free cryptocurrency REST API to fetch real-time market data. The API returns structured JSON
+            containing:
+          </p>
+          <ul class="list">
+            <li>Coin names (e.g., Bitcoin, Ethereum)</li>
+            <li>USD price</li>
+            <li>Trading volume</li>
+            <li>Timestamp</li>
+          </ul>
+          <p style="margin-top:0.5rem;">
+            Python handles:
+          </p>
+          <ul class="list">
+            <li>Sending API requests</li>
+            <li>Parsing JSON responses</li>
+            <li>Normalizing the data structure for loading</li>
+          </ul>
+        </div>
+
+        <!-- Loading -->
+        <div class="card">
+          <div class="card-title">2️⃣ Data Loading Layer (PostgreSQL)</div>
+          <div class="card-subtitle">Persisting raw crypto prices for downstream modeling.</div>
+          <p>
+            The extracted data is loaded into a <strong>PostgreSQL</strong> database as the raw ingestion layer.
+          </p>
+          <p style="margin-top:0.4rem;">Core table:</p>
+          <pre style="margin-top:0.3rem;font-size:0.75rem;background:rgba(15,23,42,0.9);padding:0.6rem;border-radius:0.7rem;border:1px solid rgba(148,163,184,0.5);overflow:auto;">
+CREATE TABLE crypto_prices (
+    symbol TEXT,
+    price_usd FLOAT
+);</pre>
+          <p style="margin-top:0.4rem;">
+            Python inserts API data using SQL queries, commits transactions, and ensures that structured raw data is
+            safely stored for transformation.
+          </p>
+        </div>
+
+        <!-- Transformation -->
+        <div class="card">
+          <div class="card-title">3️⃣ Data Transformation Layer (dbt)</div>
+          <div class="card-subtitle">From raw tables to analytics-ready models.</div>
+          <p>
+            Transformations are implemented in <strong>dbt</strong>, using SQL models and a clear staging/fact pattern:
+          </p>
+          <ul class="list">
+            <li><strong>stg_crypto_prices</strong> – staging layer that cleans raw data and standardizes schema.</li>
+            <li><strong>fct_crypto_prices</strong> – fact layer used for reporting and analysis.</li>
+          </ul>
+          <p style="margin-top:0.4rem;">
+            Key transformation activities:
+          </p>
+          <ul class="list">
+            <li>Data filtering and quality checks</li>
+            <li>Type casting and normalization</li>
+            <li>Structuring tables for analytics and dashboards</li>
+          </ul>
+        </div>
+
+        <!-- Orchestration -->
+        <div class="card">
+          <div class="card-title">4️⃣ Orchestration Layer (Airflow)</div>
+          <div class="card-subtitle">Turning scripts into a reliable, repeatable pipeline.</div>
+          <p>
+            Pipeline automation was implemented using:
+          </p>
+          <p><strong>Apache Airflow</strong></p>
+          <p><strong>DAG Workflow:</strong></p>
+          <ul class="list">
+            <li>Task 1 → Run Python ETL (Extract + Load)</li>
+            <li>Task 2 → Run dbt Transformations</li>
+          </ul>
+          <p><strong>Features:</strong></p>
+          <ul class="list">
+            <li>Task dependency management</li>
+            <li>Scheduled execution</li>
+            <li>Retry handling</li>
+            <li>Logging and monitoring</li>
+          </ul>
+        </div>
+
+        <!-- Docker -->
+        <div class="card">
+          <div class="card-title">5️⃣ Containerization (Docker)</div>
+          <div class="card-subtitle">One command, same environment everywhere.</div>
+          <p>
+            The entire system runs inside <strong>Docker</strong>, bundling Python, PostgreSQL, dbt, and Airflow into a
+            reproducible environment.
+          </p>
+          <ul class="list">
+            <li>Consistent environment across machines</li>
+            <li>Easy deployment and teardown</li>
+            <li>Isolated services for each component</li>
+            <li>Reproducible builds and runs</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. REAL PROBLEMS -->
+    <section id="problems" class="reveal">
+      <div class="section-header">
+        <h2 class="section-title">
+          <span class="icon">⚠️</span> 5. Real Problems I Solved
+        </h2>
+        <p class="section-subtitle">
+          Not just a happy path—this project includes real debugging, networking issues, and configuration pitfalls.
+        </p>
+      </div>
+      <div class="section-body grid-2">
+        <div class="card">
+          <div class="problem-tag"><span></span> Problem 1: PostgreSQL Connection Failure</div>
+          <p class="problem-body">
+            <strong>Issue:</strong> Connection refused when using <code>localhost</code> inside Docker.
+          </p>
+          <p class="problem-body">
+            <strong>Root cause:</strong> Docker container cannot access the host machine via <code>localhost</code>.
+          </p>
+          <p class="problem-solution">
+            <strong>Solution:</strong> Replaced <code>localhost</code> with <code>host.docker.internal</code> to reach
+            the host database from inside the container.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="problem-tag"><span></span> Problem 2: Python Module Import Error</div>
+          <p class="problem-body">
+            <strong>Issue:</strong> <code>No module named src</code> when running the ETL.
+          </p>
+          <p class="problem-body">
+            <strong>Root cause:</strong> Incorrect working directory inside the Docker container.
+          </p>
+          <p class="problem-solution">
+            <strong>Solution:</strong> Set the correct execution path:
+            <code>cwd=/opt/airflow/project</code> so Python could resolve the package.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="problem-tag"><span></span> Problem 3: dbt profiles.yml Not Found</div>
+          <p class="problem-body">
+            <strong>Issue:</strong> dbt could not locate <code>profiles.yml</code>.
+          </p>
+          <p class="problem-body">
+            <strong>Root cause:</strong> Local dbt configuration was not mounted into the Docker container.
+          </p>
+          <p class="problem-solution">
+            <strong>Solution:</strong> Mounted the <code>.dbt</code> folder into the container at
+            <code>/home/airflow/.dbt</code>.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="problem-tag"><span></span> Problem 4: Airflow DAG Failure (Silent)</div>
+          <p class="problem-body">
+            <strong>Issue:</strong> DAG succeeded in the UI, but no data was inserted.
+          </p>
+          <p class="problem-body">
+            <strong>Root cause:</strong> Python script failed silently due to a database connection issue.
+          </p>
+          <p class="problem-solution">
+            <strong>Solution:</strong> Improved logging, surfaced exceptions, and validated inserts directly in
+            PostgreSQL.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. END-TO-END DATA FLOW -->
+    <section id="flow" class="reveal">
+      <div class="section-header">
+        <h2 class="section-title">
+          <span class="icon">🔄</span> 6. End-to-End Data Flow
+        </h2>
+        <p class="section-subtitle">
+          A step-by-step walkthrough of what happens every time the pipeline runs.
+        </p>
+      </div>
+      <div class="section-body grid-2">
+        <div class="card">
+          <div class="card-title">Step-by-step Flow</div>
+          <div class="timeline">
+            <div class="timeline-item">
+              <div class="timeline-dot"></div>
+              <div class="timeline-title">1. Crypto API sends JSON data</div>
+              <div class="timeline-body">
+                The pipeline calls a REST endpoint to fetch live cryptocurrency prices and metadata.
+              </div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot"></div>
+              <div class="timeline-title">2. Python extracts and processes data</div>
+              <div class="timeline-body">
+                Python parses JSON, normalizes fields, and prepares rows for insertion into PostgreSQL.
+              </div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot"></div>
+              <div class="timeline-title">3. Data is loaded into PostgreSQL</div>
+              <div class="timeline-body">
+                The ETL writes into the <code>crypto_prices</code> table as the raw ingestion layer.
+              </div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot"></div>
+              <div class="timeline-title">4. dbt transforms raw data</div>
+              <div class="timeline-body">
+                dbt builds <code>stg_crypto_prices</code> and <code>fct_crypto_prices</code> for analytics.
+              </div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot"></div>
+              <div class="timeline-title">5. Airflow schedules and automates execution</div>
+              <div class="timeline-body">
+                Airflow orchestrates the ETL and dbt tasks on a schedule with retries and logging.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">How to “read” this project at a glance</div>
+          <p>
+            When you revisit this project, you can quickly reconstruct the entire flow by following:
+          </p>
+          <ul class="list">
+            <li>Airflow DAG → which tasks run and in what order.</li>
+            <li>Python ETL script → how data is fetched and loaded.</li>
+            <li>dbt models → how raw data becomes analytics-ready.</li>
+            <li>Docker configuration → how everything is wired together.</li>
+          </ul>
+          <p style="margin-top:0.5rem;">
+            The website mirrors that mental model: top-to-bottom, you can relearn the whole pipeline just by scrolling.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. DATABASE STRUCTURE -->
+    <section id="database" class="reveal">
+      <div class="section-header">
+        <h2 class="section-title">
+          <span class="icon">📊</span> 7. Database Structure
+        </h2>
+        <p class="section-subtitle">
+          A simple but layered schema: raw, staging, and fact tables aligned with dbt best practices.
+        </p>
+      </div>
+      <div class="section-body grid-3">
+        <div class="card">
+          <div class="card-title">crypto_prices</div>
+          <div class="card-subtitle">Raw ingestion layer</div>
+          <ul class="list">
+            <li><code>symbol</code> – crypto symbol (e.g., BTC, ETH)</li>
+            <li><code>price_usd</code> – price in USD</li>
+            <li>Additional metadata from the API (volume, timestamp, etc.)</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-title">stg_crypto_prices</div>
+          <div class="card-subtitle">Staging transformation layer</div>
+          <ul class="list">
+            <li>Cleaned and standardized schema.</li>
+            <li>Type-correct fields and normalized naming.</li>
+            <li>Ready for downstream fact modeling.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-title">fct_crypto_prices</div>
+          <div class="card-subtitle">Final analytical layer</div>
+          <ul class="list">
+            <li>Analytics-ready table for dashboards and reports.</li>
+            <li>Aggregated and filtered metrics.</li>
+            <li>Designed for BI tools and time-series analysis.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. KEY LEARNINGS -->
+    <section id="learnings" class="reveal">
+      <div class="section-header">
+        <h2 class="section-title">
+          <span class="icon">🧠</span> 8. Key Learnings
+        </h2>
+        <p class="section-subtitle">
+          Beyond tools: this project taught real-world patterns, trade-offs, and debugging strategies.
+        </p>
+      </div>
+      <div class="section-body grid-2">
+        <div class="card">
+          <div class="card-title">Technical Skills</div>
+          <ul class="list">
+            <li>Understanding Docker networking (<code>localhost</code> vs host network).</li>
+            <li>Building ETL pipelines using Python and REST APIs.</li>
+            <li>Data modeling and layering using dbt (staging + fact).</li>
+            <li>Workflow orchestration with Airflow DAGs.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-title">Engineering Mindset</div>
+          <ul class="list">
+            <li>Debugging distributed systems across containers and services.</li>
+            <li>Designing for observability: logs, retries, and validation.</li>
+            <li>Thinking in environments, not just scripts (Docker-first).</li>
+            <li>Applying real-world data engineering practices end-to-end.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. ARCHITECTURE DIAGRAM / VISUALS -->
+    <section id="visuals" class="reveal">
+      <div class="section-header">
+        <h2 class="section-title">
+          <span class="icon">🎨</span> 9. Visual Story of the Pipeline
+        </h2>
+        <p class="section-subtitle">
+          Conceptual visuals to quickly communicate what this project does—even to non-technical viewers.
+        </p>
+      </div>
+      <div class="section-body">
+        <div class="card">
+          <div class="gallery">
+            <div class="gallery-item">
+              <div class="gallery-item-title">Full Pipeline Architecture</div>
+              <div class="gallery-item-tag">Diagram</div>
+              <p>
+                A linear flow from <strong>Crypto API</strong> → <strong>Python ETL</strong> → <strong>PostgreSQL</strong>
+                → <strong>dbt</strong> → <strong>Airflow</strong> → <strong>Docker</strong>, mirroring the diagram above.
+              </p>
+            </div>
+            <div class="gallery-item">
+              <div class="gallery-item-title">PostgreSQL Schema View</div>
+              <div class="gallery-item-tag">Schema</div>
+              <p>
+                Tables for <code>crypto_prices</code>, <code>stg_crypto_prices</code>, and
+                <code>fct_crypto_prices</code>, showing the raw → staging → fact progression.
+              </p>
+            </div>
+            <div class="gallery-item">
+              <div class="gallery-item-title">Dockerized Services</div>
+              <div class="gallery-item-tag">Containers</div>
+              <p>
+                A conceptual view of containers for Airflow, dbt, PostgreSQL, and the ETL script, all on the same
+                network.
+              </p>
+            </div>
+            <div class="gallery-item">
+              <div class="gallery-item-title">Crypto Market Dashboard</div>
+              <div class="gallery-item-tag">Analytics</div>
+              <p>
+                A dashboard-style visualization powered by <code>fct_crypto_prices</code>, showing price trends and
+                volumes over time.
+              </p>
+            </div>
+            <div class="gallery-item">
+              <div class="gallery-item-title">Airflow DAG Timeline</div>
+              <div class="gallery-item-tag">Orchestration</div>
+              <p>
+                A DAG view with tasks for ETL and dbt, highlighting dependencies, retries, and execution history.
+              </p>
+            </div>
+            <div class="gallery-item">
+              <div class="gallery-item-title">Cloud/Data Engineering Background</div>
+              <div class="gallery-item-tag">Concept</div>
+              <p>
+                Abstract cloud and data-flow visuals to frame the project as part of a modern data platform.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="reveal">
+      <span>
+        Built as an end-to-end <strong>crypto data pipeline</strong> project—designed so future-you can relearn it just
+        by scrolling.
+      </span>
+      <span>
+        Tech: Python • PostgreSQL • dbt • Airflow • Docker • REST Crypto API
+      </span>
+    </footer>
+  </main>
+
+  <!-- BACK TO TOP BUTTON -->
+  <button id="backToTop" aria-label="Back to top">
+    <span>↑</span>
+  </button>
+
+  <script>
+    // THEME SWITCHER
+    const themeButtons = document.querySelectorAll(".theme-toggle button");
+    const body = document.body;
+
+    function setTheme(theme) {
+      body.classList.remove("theme-dark", "theme-light", "theme-neon");
+      body.classList.add(`theme-${theme}`);
+      themeButtons.forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.theme === theme);
+      });
+      localStorage.setItem("pipeline-theme", theme);
+    }
+
+    const savedTheme = localStorage.getItem("pipeline-theme");
+    if (savedTheme) {
+      setTheme(savedTheme);
+    }
+
+    themeButtons.forEach((btn) => {
+      btn.addEventListener("click", () => setTheme(btn.dataset.theme));
+    });
+
+    // BACK TO TOP
+    const backToTop = document.getElementById("backToTop");
+    window.addEventListener("scroll", () => {
+      if (window.scrollY > 300) {
+        backToTop.classList.add("visible");
+      } else {
+        backToTop.classList.remove("visible");
+      }
+    });
+    backToTop.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    // SCROLL REVEAL
+    const revealElements = document.querySelectorAll(".reveal");
+    const revealOnScroll = () => {
+      const triggerBottom = window.innerHeight * 0.88;
+      revealElements.forEach((el) => {
+        const rect = el.getBoundingClientRect();
+        if (rect.top < triggerBottom) {
+          el.classList.add("visible");
+        }
+      });
+    };
+    window.addEventListener("scroll", revealOnScroll);
+    window.addEventListener("load", revealOnScroll);
+  </script>
+</body>
+</html>
